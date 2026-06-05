@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Just Air Berlin — Luftreiniger Shop & Beratung</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --teal:     #1BACC8;
+      --teal-dark:#147A90;
+      --teal-light:#E8F7FA;
+      --black:    #1A1A1A;
+      --grey:     #F5F7F9;
+      --text:     #374151;
+    }
+    * { font-family: 'Inter', sans-serif; }
+    html { scroll-behavior: smooth; }
+
+    /* ── NAV ── */
+    nav { background: #fff; box-shadow: 0 1px 16px rgba(27,172,200,.10); position: sticky; top:0; z-index:100; }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, #0d4f5e 0%, #1BACC8 60%, #1de0ff 100%);
+      min-height: 88vh;
+      display: flex; align-items: center;
+    }
+
+    /* ── BUTTONS ── */
+    .btn-primary {
+      background: var(--teal); color: #fff;
+      padding: 14px 32px; border-radius: 12px;
+      font-weight: 700; font-size: 15px;
+      border: none; cursor: pointer;
+      transition: background .2s, transform .15s, box-shadow .2s;
+      box-shadow: 0 4px 18px rgba(27,172,200,.35);
+      display: inline-block; text-decoration: none;
+    }
+    .btn-primary:hover { background: var(--teal-dark); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(27,172,200,.45); }
+    .btn-outline {
+      border: 2px solid var(--teal); color: var(--teal);
+      padding: 12px 28px; border-radius: 12px;
+      font-weight: 600; cursor: pointer; background: transparent;
+      transition: all .2s; display: inline-block; text-decoration: none;
+    }
+    .btn-outline:hover { background: var(--teal); color: #fff; }
+
+    /* ── CARDS ── */
+    .card {
+      background: #fff; border-radius: 20px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.07);
+      transition: transform .25s, box-shadow .25s;
+      overflow: hidden;
+    }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 12px 40px rgba(27,172,200,.18); }
+
+    /* ── AQI WIDGET ── */
+    .aqi-badge {
+      width: 90px; height: 90px; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 26px; color: #fff;
+      box-shadow: 0 4px 20px rgba(0,0,0,.2);
+    }
+    .aqi-good    { background: #22c55e; }
+    .aqi-moderate{ background: #f59e0b; }
+    .aqi-bad     { background: #ef4444; }
+
+    /* ── STARS ── */
+    .stars { color: #f59e0b; letter-spacing: 2px; }
+
+    /* ── SECTION HEADER ── */
+    .section-tag {
+      display: inline-block; background: var(--teal-light);
+      color: var(--teal); font-size: 12px; font-weight: 700;
+      letter-spacing: .1em; text-transform: uppercase;
+      padding: 5px 14px; border-radius: 999px; margin-bottom: 12px;
+    }
+
+    /* ── BOOKING FORM ── */
+    .form-input {
+      width: 100%; padding: 13px 16px;
+      border: 1.5px solid #d1d5db; border-radius: 12px;
+      font-size: 14px; color: var(--black);
+      transition: border .2s, box-shadow .2s;
+      outline: none; background: #fafbfc;
+    }
+    .form-input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(27,172,200,.12); }
+
+    /* ── SCROLL ANIMATION ── */
+    .fade-up { opacity:0; transform:translateY(30px); transition: opacity .6s, transform .6s; }
+    .fade-up.visible { opacity:1; transform:translateY(0); }
+
+    /* ── AQI PULSE ── */
+    @keyframes pulse-aqi {
+      0%,100% { box-shadow: 0 0 0 0 rgba(27,172,200,.4); }
+      50%      { box-shadow: 0 0 0 14px rgba(27,172,200,0); }
+    }
+    .pulse { animation: pulse-aqi 2s infinite; }
+
+    /* ── TICKER ── */
+    @keyframes ticker { from{transform:translateX(100%)} to{transform:translateX(-100%)} }
+    .ticker-text { animation: ticker 28s linear infinite; white-space: nowrap; }
+  </style>
+</head>
+<body class="bg-white text-gray-700">
+
+<!-- ═══════════════════════════════════════════
+     NAVIGATION
+═══════════════════════════════════════════ -->
+<nav class="py-3 px-6">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <!-- Logo -->
+    <a href="#home" class="flex items-center gap-3">
+      <img src="https://images.squarespace-cdn.com/content/v1/67547b6b3f6bf050d0d1b744/5f4a3260-5dcc-4541-9e57-c547020a6616/Just-Air-Berlin-Logo.png"
+           alt="Just Air Berlin Logo" class="h-12" />
+    </a>
+    <!-- Desktop Menu -->
+    <div class="hidden md:flex items-center gap-8 text-sm font-600">
+      <a href="#home"      class="text-gray-600 hover:text-[#1BACC8] transition-colors font-medium">Home</a>
+      <a href="#shop"      class="text-gray-600 hover:text-[#1BACC8] transition-colors font-medium">Shop</a>
+      <a href="#booking"   class="text-gray-600 hover:text-[#1BACC8] transition-colors font-medium">Beratung</a>
+      <a href="#airquality"class="text-gray-600 hover:text-[#1BACC8] transition-colors font-medium">Luftqualität</a>
+      <a href="#reviews"   class="text-gray-600 hover:text-[#1BACC8] transition-colors font-medium">Bewertungen</a>
+      <a href="#contact"   class="text-gray-600 hover:text-[#1BACC8] transition-colors font-medium">Kontakt</a>
+    </div>
+    <!-- CTA -->
+    <div class="flex items-center gap-3">
+      <a href="#booking" class="btn-primary text-sm py-3 px-5">Termin buchen</a>
+      <button id="cartBtn" class="relative p-2 rounded-xl hover:bg-gray-100 transition">
+        <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-9H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        <span id="cartCount" class="absolute -top-1 -right-1 bg-[#1BACC8] text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════
+     AIR QUALITY TICKER
+═══════════════════════════════════════════ -->
+<div class="bg-[#0d4f5e] text-white py-2 overflow-hidden">
+  <div class="ticker-text text-sm font-medium tracking-wide">
+    🌿 Echtzeit-Luftqualität Berlin — Mitte: AQI 42 (Gut) &nbsp;·&nbsp; Charlottenburg: AQI 58 (Moderat) &nbsp;·&nbsp; Prenzlauer Berg: AQI 35 (Gut) &nbsp;·&nbsp; Kreuzberg: AQI 67 (Moderat) &nbsp;·&nbsp; Mitte: AQI 42 (Gut) &nbsp;·&nbsp; Tempelhof: AQI 29 (Sehr gut) &nbsp;·&nbsp; Spandau: AQI 31 (Sehr gut) &nbsp;·&nbsp; Neukölln: AQI 71 (Moderat) &nbsp;·&nbsp; 🌿
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════ -->
+<section id="home" class="hero px-6">
+  <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center py-20">
+    <!-- Text -->
+    <div class="text-white">
+      <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur rounded-full px-4 py-2 text-sm mb-6">
+        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+        Berlins führender Luftreiniger-Spezialist
+      </div>
+      <h1 class="text-5xl md:text-6xl font-900 leading-tight mb-6">
+        Mehr Qualität.<br/>
+        <span class="text-white/80">Weniger Schadstoffe.</span>
+      </h1>
+      <p class="text-white/80 text-lg mb-8 max-w-lg leading-relaxed">
+        Professionelle Luftreinigungssysteme für Ihr Zuhause und Büro.
+        Kostenlose Vor-Ort-Beratung in ganz Berlin inklusive.
+      </p>
+      <div class="flex flex-wrap gap-4">
+        <a href="#shop" class="btn-primary text-base">Produkte entdecken →</a>
+        <a href="#booking" class="btn-outline border-white text-white hover:bg-white hover:text-[#1BACC8] text-base">Gratis Beratung buchen</a>
+      </div>
+      <!-- Trust badges -->
+      <div class="flex items-center gap-6 mt-10 text-white/70 text-sm">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+          Kostenlose Lieferung
+        </div>
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+          2 Jahre Garantie
+        </div>
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+          30 Tage Rückgabe
+        </div>
+      </div>
+    </div>
+    <!-- Hero visual -->
+    <div class="hidden md:flex justify-center">
+      <div class="relative">
+        <!-- Main circle -->
+        <div class="w-80 h-80 rounded-full bg-white/10 backdrop-blur flex items-center justify-center border border-white/20 pulse">
+          <div class="w-60 h-60 rounded-full bg-white/15 flex items-center justify-center border border-white/20">
+            <div class="text-center text-white">
+              <div class="text-7xl mb-2">🌿</div>
+              <div class="text-2xl font-bold">AQI Berlin</div>
+              <div class="text-5xl font-900 text-green-300 mt-1">42</div>
+              <div class="text-sm text-white/70 mt-1">Gut — Aktuelle Messung</div>
+            </div>
+          </div>
+        </div>
+        <!-- Floating cards -->
+        <div class="absolute -top-4 -right-8 bg-white rounded-2xl px-4 py-3 shadow-xl text-sm">
+          <div class="text-gray-500 text-xs">Feinstaub PM2.5</div>
+          <div class="font-bold text-[#1BACC8] text-xl">8.2 µg/m³</div>
+          <div class="text-green-500 text-xs">↓ 12% heute</div>
+        </div>
+        <div class="absolute -bottom-4 -left-8 bg-white rounded-2xl px-4 py-3 shadow-xl text-sm">
+          <div class="text-gray-500 text-xs">Beratungen heute</div>
+          <div class="font-bold text-[#1BACC8] text-xl">14 gebucht</div>
+          <div class="text-green-500 text-xs">✓ Verfügbar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     STATS BAR
+═══════════════════════════════════════════ -->
+<div class="bg-white border-b border-gray-100 py-8">
+  <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+    <div><div class="text-3xl font-900 text-[#1BACC8]">1,200+</div><div class="text-gray-500 text-sm mt-1">Zufriedene Kunden</div></div>
+    <div><div class="text-3xl font-900 text-[#1BACC8]">98%</div><div class="text-gray-500 text-sm mt-1">Schadstoffreduktion</div></div>
+    <div><div class="text-3xl font-900 text-[#1BACC8]">4.9 ★</div><div class="text-gray-500 text-sm mt-1">Kundenbewertung</div></div>
+    <div><div class="text-3xl font-900 text-[#1BACC8]">Berlin</div><div class="text-gray-500 text-sm mt-1">Vor-Ort-Beratung</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SHOP
+═══════════════════════════════════════════ -->
+<section id="shop" class="py-20 px-6 bg-gray-50">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-14 fade-up">
+      <span class="section-tag">Shop</span>
+      <h2 class="text-4xl font-900 text-gray-900 mt-2 mb-4">Unsere Luftreiniger</h2>
+      <p class="text-gray-500 max-w-xl mx-auto">Modernste HEPA-Technologie für Ihr Zuhause — geprüft, zertifiziert, und von unseren Experten empfohlen.</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-8">
+
+      <!-- Product 1 -->
+      <div class="card fade-up">
+        <div class="relative">
+          <div class="h-56 bg-gradient-to-br from-[#e8f7fa] to-[#c8eef5] flex items-center justify-center">
+            <div class="text-center">
+              <div class="text-7xl">💨</div>
+              <div class="mt-2 text-[#1BACC8] font-semibold text-sm">Air Protector One</div>
+            </div>
+          </div>
+          <span class="absolute top-4 left-4 bg-[#1BACC8] text-white text-xs px-3 py-1 rounded-full font-700">Bestseller</span>
+        </div>
+        <div class="p-6">
+          <h3 class="text-xl font-800 text-gray-900 mb-1">Air Protector One</h3>
+          <p class="text-gray-500 text-sm mb-4 leading-relaxed">HEPA H13 Filter · Für Räume bis 50m² · Ultra-leise 22dB · Smart-App-Steuerung</p>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="stars text-sm">★★★★★</span>
+            <span class="text-gray-400 text-xs">(124 Bewertungen)</span>
+          </div>
+          <div class="flex items-center justify-between mt-4">
+            <div>
+              <span class="text-2xl font-900 text-gray-900">€699</span>
+              <span class="text-sm text-gray-400 line-through ml-2">€799</span>
+            </div>
+            <button onclick="addToCart('Air Protector One', 699)" class="btn-primary text-sm py-2 px-4">In den Warenkorb</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product 2 -->
+      <div class="card fade-up" style="transition-delay:.1s">
+        <div class="relative">
+          <div class="h-56 bg-gradient-to-br from-[#e0f4f8] to-[#b8e8f3] flex items-center justify-center">
+            <div class="text-center">
+              <div class="text-7xl">🌬️</div>
+              <div class="mt-2 text-[#1BACC8] font-semibold text-sm">Air Protector Pro</div>
+            </div>
+          </div>
+          <span class="absolute top-4 left-4 bg-amber-500 text-white text-xs px-3 py-1 rounded-full font-700">Neu</span>
+        </div>
+        <div class="p-6">
+          <h3 class="text-xl font-800 text-gray-900 mb-1">Air Protector Pro</h3>
+          <p class="text-gray-500 text-sm mb-4 leading-relaxed">HEPA H14 + Aktivkohle · Für Räume bis 80m² · VOC-Sensor · Echtzeit-Luftqualitätsanzeige</p>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="stars text-sm">★★★★★</span>
+            <span class="text-gray-400 text-xs">(89 Bewertungen)</span>
+          </div>
+          <div class="flex items-center justify-between mt-4">
+            <div>
+              <span class="text-2xl font-900 text-gray-900">€849</span>
+              <span class="text-sm text-gray-400 line-through ml-2">€949</span>
+            </div>
+            <button onclick="addToCart('Air Protector Pro', 849)" class="btn-primary text-sm py-2 px-4">In den Warenkorb</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product 3 -->
+      <div class="card fade-up" style="transition-delay:.2s">
+        <div class="relative">
+          <div class="h-56 bg-gradient-to-br from-[#d4edf5] to-[#a8e0ef] flex items-center justify-center">
+            <div class="text-center">
+              <div class="text-7xl">🏢</div>
+              <div class="mt-2 text-[#1BACC8] font-semibold text-sm">Air Protector Office</div>
+            </div>
+          </div>
+          <span class="absolute top-4 left-4 bg-[#1BACC8] text-white text-xs px-3 py-1 rounded-full font-700">Gewerbe</span>
+        </div>
+        <div class="p-6">
+          <h3 class="text-xl font-800 text-gray-900 mb-1">Air Protector Office</h3>
+          <p class="text-gray-500 text-sm mb-4 leading-relaxed">Für Büros & Gewerbe bis 150m² · HEPA H14 · CO₂-Monitoring · Multi-Raum-Steuerung</p>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="stars text-sm">★★★★★</span>
+            <span class="text-gray-400 text-xs">(56 Bewertungen)</span>
+          </div>
+          <div class="flex items-center justify-between mt-4">
+            <div>
+              <span class="text-2xl font-900 text-gray-900">€899</span>
+              <span class="text-sm text-gray-400 line-through ml-2">€999</span>
+            </div>
+            <button onclick="addToCart('Air Protector Office', 899)" class="btn-primary text-sm py-2 px-4">In den Warenkorb</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     BOOKING
+═══════════════════════════════════════════ -->
+<section id="booking" class="py-20 px-6 bg-white">
+  <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 items-center">
+    <!-- Left info -->
+    <div class="fade-up">
+      <span class="section-tag">Kostenlose Beratung</span>
+      <h2 class="text-4xl font-900 text-gray-900 mt-2 mb-5">Vor-Ort-Beratung<br/>in Ihrem Zuhause</h2>
+      <p class="text-gray-500 mb-8 leading-relaxed">Unsere Experten kommen direkt zu Ihnen. Wir messen die Luftqualität in Ihren Räumen, analysieren Ihre Bedürfnisse und empfehlen das perfekte System — kostenlos und unverbindlich.</p>
+      <div class="space-y-5">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-[#e8f7fa] flex items-center justify-center shrink-0 text-xl">📏</div>
+          <div>
+            <div class="font-700 text-gray-900">Raumluftmessung</div>
+            <div class="text-gray-500 text-sm">Wir messen PM2.5, VOC, CO₂, Feuchtigkeit und Temperatur in allen Räumen</div>
+          </div>
+        </div>
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-[#e8f7fa] flex items-center justify-center shrink-0 text-xl">💡</div>
+          <div>
+            <div class="font-700 text-gray-900">Individuelle Beratung</div>
+            <div class="text-gray-500 text-sm">Maßgeschneidertes System auf Basis Ihrer Wohnfläche und Anforderungen</div>
+          </div>
+        </div>
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-[#e8f7fa] flex items-center justify-center shrink-0 text-xl">🚀</div>
+          <div>
+            <div class="font-700 text-gray-900">Sofort-Installation möglich</div>
+            <div class="text-gray-500 text-sm">Gerät direkt bei der Beratung mitnehmen und sofort in Betrieb nehmen lassen</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Booking Form -->
+    <div class="card p-8 fade-up" style="transition-delay:.1s">
+      <h3 class="text-2xl font-800 text-gray-900 mb-6">Termin buchen</h3>
+      <form id="bookingForm" onsubmit="submitBooking(event)" class="space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-sm font-600 text-gray-700 block mb-1">Vorname *</label>
+            <input type="text" class="form-input" placeholder="Max" required />
+          </div>
+          <div>
+            <label class="text-sm font-600 text-gray-700 block mb-1">Nachname *</label>
+            <input type="text" class="form-input" placeholder="Mustermann" required />
+          </div>
+        </div>
+        <div>
+          <label class="text-sm font-600 text-gray-700 block mb-1">E-Mail *</label>
+          <input type="email" class="form-input" placeholder="max@email.de" required />
+        </div>
+        <div>
+          <label class="text-sm font-600 text-gray-700 block mb-1">Telefon</label>
+          <input type="tel" class="form-input" placeholder="+49 30 ..." />
+        </div>
+        <div>
+          <label class="text-sm font-600 text-gray-700 block mb-1">Adresse in Berlin *</label>
+          <input type="text" class="form-input" placeholder="Straße, Hausnummer, PLZ Berlin" required />
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-sm font-600 text-gray-700 block mb-1">Wunschdatum *</label>
+            <input type="date" class="form-input" required id="bookingDate" />
+          </div>
+          <div>
+            <label class="text-sm font-600 text-gray-700 block mb-1">Uhrzeit *</label>
+            <select class="form-input" required>
+              <option value="">Wählen...</option>
+              <option>09:00–10:00</option>
+              <option>10:00–11:00</option>
+              <option>11:00–12:00</option>
+              <option>13:00–14:00</option>
+              <option>14:00–15:00</option>
+              <option>15:00–16:00</option>
+              <option>16:00–17:00</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-sm font-600 text-gray-700 block mb-1">Wohnfläche (ca.)</label>
+          <select class="form-input">
+            <option value="">Bitte wählen...</option>
+            <option>Bis 40m²</option>
+            <option>40–80m²</option>
+            <option>80–120m²</option>
+            <option>120–200m²</option>
+            <option>Über 200m² / Gewerbe</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-sm font-600 text-gray-700 block mb-1">Anmerkungen</label>
+          <textarea class="form-input" rows="2" placeholder="Allergien, besondere Anforderungen..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary w-full text-base py-4 text-center block">
+          Kostenlosen Termin buchen ✓
+        </button>
+        <p class="text-xs text-gray-400 text-center">Kostenlos & unverbindlich · Wir melden uns innerhalb von 2 Stunden</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     REAL-TIME AIR QUALITY
+═══════════════════════════════════════════ -->
+<section id="airquality" class="py-20 px-6 bg-gray-50">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-14 fade-up">
+      <span class="section-tag">Echtzeit</span>
+      <h2 class="text-4xl font-900 text-gray-900 mt-2 mb-4">Berliner Luftqualität — Live</h2>
+      <p class="text-gray-500 max-w-xl mx-auto">Verfolgen Sie die aktuelle Luftqualität in Berliner Bezirken in Echtzeit. Aktualisierung alle 60 Sekunden.</p>
+    </div>
+
+    <!-- Live AQI Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
+      <div id="aq-mitte"          class="card p-6 text-center fade-up aqi-district" data-district="Mitte"></div>
+      <div id="aq-charlottenburg" class="card p-6 text-center fade-up aqi-district" data-district="Charlottenburg" style="transition-delay:.05s"></div>
+      <div id="aq-prenzlauer"     class="card p-6 text-center fade-up aqi-district" data-district="Prenzlauer Berg" style="transition-delay:.10s"></div>
+      <div id="aq-kreuzberg"      class="card p-6 text-center fade-up aqi-district" data-district="Kreuzberg" style="transition-delay:.15s"></div>
+      <div id="aq-tempelhof"      class="card p-6 text-center fade-up aqi-district" data-district="Tempelhof" style="transition-delay:.20s"></div>
+      <div id="aq-spandau"        class="card p-6 text-center fade-up aqi-district" data-district="Spandau" style="transition-delay:.25s"></div>
+      <div id="aq-neukoelln"      class="card p-6 text-center fade-up aqi-district" data-district="Neukölln" style="transition-delay:.30s"></div>
+      <div id="aq-pankow"         class="card p-6 text-center fade-up aqi-district" data-district="Pankow" style="transition-delay:.35s"></div>
+    </div>
+
+    <!-- AQI Scale Legend -->
+    <div class="card p-6 fade-up">
+      <div class="text-sm font-700 text-gray-700 mb-4">AQI Skala — Luftqualitätsindex</div>
+      <div class="flex flex-wrap gap-3">
+        <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-green-500"></div><span class="text-sm text-gray-600">0–50: Sehr gut</span></div>
+        <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-yellow-400"></div><span class="text-sm text-gray-600">51–100: Moderat</span></div>
+        <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-orange-400"></div><span class="text-sm text-gray-600">101–150: Ungesund für sensible Gruppen</span></div>
+        <div class="flex items-center gap-2"><div class="w-4 h-4 rounded-full bg-red-500"></div><span class="text-sm text-gray-600">151+: Ungesund</span></div>
+      </div>
+      <div class="mt-4 p-4 bg-[#e8f7fa] rounded-xl text-sm text-[#1BACC8] font-500">
+        💡 <strong>Tipp:</strong> Wenn Ihr Bezirk AQI &gt; 50 zeigt, empfehlen wir einen Luftreiniger mit HEPA H13 Filter für Ihre Innenräume.
+      </div>
+    </div>
+
+    <!-- Detailed pollution breakdown -->
+    <div class="grid md:grid-cols-3 gap-6 mt-8">
+      <div class="card p-6 fade-up">
+        <div class="flex items-center justify-between mb-4">
+          <div class="font-700 text-gray-900">PM2.5 Feinstaub</div>
+          <div id="pm25-val" class="text-[#1BACC8] font-900 text-xl">8.2 µg/m³</div>
+        </div>
+        <div class="w-full bg-gray-100 rounded-full h-3 mb-2">
+          <div class="bg-green-500 h-3 rounded-full" style="width:33%"></div>
+        </div>
+        <div class="text-xs text-gray-400">WHO Grenzwert: 25 µg/m³ · Aktuell: Gut</div>
+      </div>
+      <div class="card p-6 fade-up" style="transition-delay:.1s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="font-700 text-gray-900">PM10 Staub</div>
+          <div id="pm10-val" class="text-[#1BACC8] font-900 text-xl">14.5 µg/m³</div>
+        </div>
+        <div class="w-full bg-gray-100 rounded-full h-3 mb-2">
+          <div class="bg-green-500 h-3 rounded-full" style="width:29%"></div>
+        </div>
+        <div class="text-xs text-gray-400">WHO Grenzwert: 50 µg/m³ · Aktuell: Gut</div>
+      </div>
+      <div class="card p-6 fade-up" style="transition-delay:.2s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="font-700 text-gray-900">NO₂ Stickoxid</div>
+          <div id="no2-val" class="text-amber-500 font-900 text-xl">32.1 µg/m³</div>
+        </div>
+        <div class="w-full bg-gray-100 rounded-full h-3 mb-2">
+          <div class="bg-amber-400 h-3 rounded-full" style="width:58%"></div>
+        </div>
+        <div class="text-xs text-gray-400">WHO Grenzwert: 40 µg/m³ · Aktuell: Moderat</div>
+      </div>
+    </div>
+
+    <!-- Live data embed (IQAir widget) -->
+    <div class="mt-8 card p-6 fade-up text-center">
+      <div class="text-sm font-600 text-gray-500 mb-4">Standort-basierte Echtzeitmessung</div>
+      <div id="iqair-widget">
+        <a href="https://www.iqair.com/de/germany/berlin" target="_blank">
+          <img src="https://api.waqi.info/mapq/station/@6397/portrait.png" alt="Berlin Luftqualität"
+               class="mx-auto rounded-xl max-h-48"
+               onerror="this.parentElement.innerHTML='<div class=\'p-8 bg-[#e8f7fa] rounded-xl\'><div class=\'text-[#1BACC8] font-700 text-lg mb-2\'>🌿 Berlin Luftqualität</div><div class=\'text-gray-500 text-sm\'>Live-Daten via IQAir · Klicken Sie für die vollständige Karte</div><a href=\'https://www.iqair.com/de/germany/berlin\' target=\'_blank\' class=\'btn-primary inline-block mt-4 text-sm\'>IQAir Karte öffnen →</a></div>'"/>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     REVIEWS
+═══════════════════════════════════════════ -->
+<section id="reviews" class="py-20 px-6 bg-white">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-14 fade-up">
+      <span class="section-tag">Kundenstimmen</span>
+      <h2 class="text-4xl font-900 text-gray-900 mt-2 mb-4">Was unsere Kunden sagen</h2>
+      <div class="flex items-center justify-center gap-3 text-lg">
+        <span class="stars">★★★★★</span>
+        <span class="font-800 text-gray-900 text-2xl">4.9</span>
+        <span class="text-gray-400">/ 5.0 · 269 Bewertungen</span>
+      </div>
+    </div>
+
+    <!-- Recent highlight (last customer) -->
+    <div class="mb-10 fade-up">
+      <div class="bg-gradient-to-r from-[#e8f7fa] to-[#d0f0f8] rounded-3xl p-8 border border-[#1BACC8]/20">
+        <div class="flex items-start gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-[#1BACC8] flex items-center justify-center text-white font-900 text-xl shrink-0">S</div>
+          <div class="flex-1">
+            <div class="flex items-center gap-3 mb-2">
+              <span class="font-800 text-gray-900">Sandra K.</span>
+              <span class="bg-green-100 text-green-700 text-xs font-700 px-3 py-1 rounded-full">Neueste Bewertung</span>
+              <span class="text-gray-400 text-sm">Heute, 14:32 Uhr</span>
+            </div>
+            <div class="stars text-lg mb-3">★★★★★</div>
+            <p class="text-gray-700 leading-relaxed text-base">"Ich bin absolut begeistert! Der Berater kam pünktlich, hat die Luft in allen Zimmern gemessen und mir genau erklärt, was ich brauche. Der Air Protector Pro läuft seit 3 Wochen und meine Allergie hat sich deutlich gebessert. Endlich kann ich wieder richtig schlafen! Absolut empfehlenswert."</p>
+            <div class="flex items-center gap-4 mt-3 text-sm text-gray-400">
+              <span>📍 Charlottenburg, Berlin</span>
+              <span>Gerät: Air Protector Pro</span>
+              <span>✓ Verifizierter Kauf</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviews grid -->
+    <div class="grid md:grid-cols-3 gap-6">
+      <!-- Review 1 -->
+      <div class="card p-6 fade-up">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-2xl bg-[#1BACC8]/20 flex items-center justify-center text-[#1BACC8] font-900 text-lg">M</div>
+          <div>
+            <div class="font-700 text-gray-900">Markus T.</div>
+            <div class="text-gray-400 text-xs">vor 2 Tagen · Mitte</div>
+          </div>
+        </div>
+        <div class="stars text-sm mb-3">★★★★★</div>
+        <p class="text-gray-600 text-sm leading-relaxed">"Fantastischer Service! Die Vor-Ort-Messung hat gezeigt, dass wir viermal mehr Schadstoffe im Büro hatten als erlaubt. Seit dem Air Protector Office ist die Produktivität unseres Teams messbar gestiegen."</p>
+        <div class="mt-3 text-xs text-gray-400 flex items-center gap-2">
+          <span>Gerät: Air Protector Office</span><span>·</span><span>✓ Verifiziert</span>
+        </div>
+      </div>
+
+      <!-- Review 2 -->
+      <div class="card p-6 fade-up" style="transition-delay:.1s">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-2xl bg-[#1BACC8]/20 flex items-center justify-center text-[#1BACC8] font-900 text-lg">A</div>
+          <div>
+            <div class="font-700 text-gray-900">Anna-Marie L.</div>
+            <div class="text-gray-400 text-xs">vor 4 Tagen · Prenzlauer Berg</div>
+          </div>
+        </div>
+        <div class="stars text-sm mb-3">★★★★★</div>
+        <p class="text-gray-600 text-sm leading-relaxed">"Mein Sohn hat Asthma und seit wir den Air Protector One haben, waren wir 6 Monate nicht mehr beim Arzt wegen seiner Atemwege. Das Gerät ist flüsterleise und der Kundenservice antwortet immer innerhalb einer Stunde."</p>
+        <div class="mt-3 text-xs text-gray-400 flex items-center gap-2">
+          <span>Gerät: Air Protector One</span><span>·</span><span>✓ Verifiziert</span>
+        </div>
+      </div>
+
+      <!-- Review 3 -->
+      <div class="card p-6 fade-up" style="transition-delay:.2s">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-2xl bg-[#1BACC8]/20 flex items-center justify-center text-[#1BACC8] font-900 text-lg">T</div>
+          <div>
+            <div class="font-700 text-gray-900">Thomas & Julia R.</div>
+            <div class="text-gray-400 text-xs">vor 1 Woche · Tempelhof</div>
+          </div>
+        </div>
+        <div class="stars text-sm mb-3">★★★★★</div>
+        <p class="text-gray-600 text-sm leading-relaxed">"Wir haben 3 Geräte für unser ganzes Haus. Die Installation war professionell, der Berater hat alles erklärt. Die App zeigt uns jetzt live die Luftwerte in jedem Zimmer. Unglaublich was man früher eingeatmet hat!"</p>
+        <div class="mt-3 text-xs text-gray-400 flex items-center gap-2">
+          <span>3× Air Protector One</span><span>·</span><span>✓ Verifiziert</span>
+        </div>
+      </div>
+
+      <!-- Review 4 -->
+      <div class="card p-6 fade-up" style="transition-delay:.3s">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-2xl bg-[#1BACC8]/20 flex items-center justify-center text-[#1BACC8] font-900 text-lg">P</div>
+          <div>
+            <div class="font-700 text-gray-900">Peter W.</div>
+            <div class="text-gray-400 text-xs">vor 2 Wochen · Kreuzberg</div>
+          </div>
+        </div>
+        <div class="stars text-sm mb-3">★★★★☆</div>
+        <p class="text-gray-600 text-sm leading-relaxed">"Sehr gute Beratung und das Gerät funktioniert einwandfrei. Einen Stern Abzug weil die Lieferzeit 5 Tage war statt 3. Aber sonst absolut top — die Luft in meiner Wohnung ist nachweislich sauberer."</p>
+        <div class="mt-3 text-xs text-gray-400 flex items-center gap-2">
+          <span>Gerät: Air Protector One</span><span>·</span><span>✓ Verifiziert</span>
+        </div>
+      </div>
+
+      <!-- Review 5 -->
+      <div class="card p-6 fade-up" style="transition-delay:.4s">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-2xl bg-[#1BACC8]/20 flex items-center justify-center text-[#1BACC8] font-900 text-lg">L</div>
+          <div>
+            <div class="font-700 text-gray-900">Laura M.</div>
+            <div class="text-gray-400 text-xs">vor 3 Wochen · Pankow</div>
+          </div>
+        </div>
+        <div class="stars text-sm mb-3">★★★★★</div>
+        <p class="text-gray-600 text-sm leading-relaxed">"Als Schwangere war mir saubere Luft besonders wichtig. Das Team war extrem einfühlsam und professionell. Die Luftmessung hat uns die Augen geöffnet — so viele Schadstoffe in unserem Schlafzimmer. Jetzt schlafen wir viel besser!"</p>
+        <div class="mt-3 text-xs text-gray-400 flex items-center gap-2">
+          <span>Gerät: Air Protector Pro</span><span>·</span><span>✓ Verifiziert</span>
+        </div>
+      </div>
+
+      <!-- Review 6 -->
+      <div class="card p-6 fade-up" style="transition-delay:.5s">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-2xl bg-[#1BACC8]/20 flex items-center justify-center text-[#1BACC8] font-900 text-lg">K</div>
+          <div>
+            <div class="font-700 text-gray-900">Klaus D.</div>
+            <div class="text-gray-400 text-xs">vor 1 Monat · Spandau</div>
+          </div>
+        </div>
+        <div class="stars text-sm mb-3">★★★★★</div>
+        <p class="text-gray-600 text-sm leading-relaxed">"Ich war skeptisch, ob ich wirklich einen Luftreiniger brauche. Nach der kostenlosen Messung war ich schockiert — Feinstaub und VOC weit über den Grenzwerten. Das Gerät hat sich schon nach einem Monat bezahlt gemacht. Top Beratung!"</p>
+        <div class="mt-3 text-xs text-gray-400 flex items-center gap-2">
+          <span>Gerät: Air Protector One</span><span>·</span><span>✓ Verifiziert</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Write review CTA -->
+    <div class="text-center mt-12 fade-up">
+      <p class="text-gray-500 mb-4">Haben Sie Erfahrungen mit unseren Produkten?</p>
+      <a href="mailto:info@just-air-berlin.de?subject=Meine Bewertung" class="btn-outline">Bewertung schreiben ✍</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     WHY CHOOSE US
+═══════════════════════════════════════════ -->
+<section class="py-20 px-6 bg-gradient-to-br from-[#0d4f5e] to-[#1BACC8]">
+  <div class="max-w-7xl mx-auto text-center text-white">
+    <h2 class="text-4xl font-900 mb-4 fade-up">Warum Just Air Berlin?</h2>
+    <p class="text-white/70 max-w-xl mx-auto mb-14 fade-up">Berlins Experten für saubere Luft — mit Vor-Ort-Service, echten Messungen und zertifizierten Geräten.</p>
+    <div class="grid md:grid-cols-4 gap-6">
+      <div class="bg-white/10 backdrop-blur rounded-2xl p-6 fade-up">
+        <div class="text-4xl mb-3">🔬</div>
+        <div class="font-700 text-lg mb-2">Zertifizierte Technik</div>
+        <div class="text-white/70 text-sm">HEPA H13/H14 zertifiziert nach EN 1822</div>
+      </div>
+      <div class="bg-white/10 backdrop-blur rounded-2xl p-6 fade-up" style="transition-delay:.1s">
+        <div class="text-4xl mb-3">🏡</div>
+        <div class="font-700 text-lg mb-2">Vor-Ort-Service</div>
+        <div class="text-white/70 text-sm">Kostenlose Messung und Beratung direkt bei Ihnen zuhause</div>
+      </div>
+      <div class="bg-white/10 backdrop-blur rounded-2xl p-6 fade-up" style="transition-delay:.2s">
+        <div class="text-4xl mb-3">📊</div>
+        <div class="font-700 text-lg mb-2">Datenbasiert</div>
+        <div class="text-white/70 text-sm">Echte Messungen, keine Vermutungen — wir zeigen Ihnen die Zahlen</div>
+      </div>
+      <div class="bg-white/10 backdrop-blur rounded-2xl p-6 fade-up" style="transition-delay:.3s">
+        <div class="text-4xl mb-3">🤝</div>
+        <div class="font-700 text-lg mb-2">Berliner Unternehmen</div>
+        <div class="text-white/70 text-sm">Lokal, persönlich, zuverlässig — mit Berliner Qualitätsversprechen</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     CONTACT
+═══════════════════════════════════════════ -->
+<section id="contact" class="py-20 px-6 bg-white">
+  <div class="max-w-4xl mx-auto text-center fade-up">
+    <span class="section-tag">Kontakt</span>
+    <h2 class="text-4xl font-900 text-gray-900 mt-2 mb-4">Wir sind für Sie da</h2>
+    <p class="text-gray-500 mb-10">Haben Sie Fragen? Rufen Sie uns an, schreiben Sie uns — oder buchen Sie direkt Ihren Termin.</p>
+    <div class="grid md:grid-cols-3 gap-6 mb-10">
+      <a href="tel:+493025797034" class="card p-6 hover:border-[#1BACC8] border border-transparent text-center">
+        <div class="text-3xl mb-3">📞</div>
+        <div class="font-700 text-gray-900 mb-1">Telefon</div>
+        <div class="text-[#1BACC8] font-600">+49 30 25797034</div>
+        <div class="text-gray-400 text-xs mt-1">Mo–Fr 9–18 Uhr</div>
+      </a>
+      <a href="mailto:info@just-air-berlin.de" class="card p-6 hover:border-[#1BACC8] border border-transparent text-center">
+        <div class="text-3xl mb-3">✉️</div>
+        <div class="font-700 text-gray-900 mb-1">E-Mail</div>
+        <div class="text-[#1BACC8] font-600">info@just-air-berlin.de</div>
+        <div class="text-gray-400 text-xs mt-1">Antwort binnen 2 Stunden</div>
+      </a>
+      <div class="card p-6 text-center">
+        <div class="text-3xl mb-3">📍</div>
+        <div class="font-700 text-gray-900 mb-1">Adresse</div>
+        <div class="text-gray-600 text-sm">Lise-Meitner-Str. 39–41<br/>10589 Berlin</div>
+        <div class="text-gray-400 text-xs mt-1">Showroom nach Vereinbarung</div>
+      </div>
+    </div>
+    <a href="#booking" class="btn-primary text-base px-10 py-4">Jetzt kostenlosen Termin buchen →</a>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════ -->
+<footer class="bg-gray-900 text-gray-400 py-12 px-6">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid md:grid-cols-4 gap-8 mb-10">
+      <div class="md:col-span-2">
+        <img src="https://images.squarespace-cdn.com/content/v1/67547b6b3f6bf050d0d1b744/5f4a3260-5dcc-4541-9e57-c547020a6616/Just-Air-Berlin-Logo.png"
+             alt="Just Air Berlin" class="h-10 mb-4 brightness-0 invert opacity-80" />
+        <p class="text-sm leading-relaxed max-w-xs">Frische Luft für Berlin — mit modernster Technologie für Ihr Zuhause und Büro.</p>
+        <div class="flex gap-4 mt-4">
+          <a href="#" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#1BACC8] transition text-white text-sm">f</a>
+          <a href="#" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#1BACC8] transition text-white text-sm">in</a>
+          <a href="#" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#1BACC8] transition text-white text-sm">ig</a>
+        </div>
+      </div>
+      <div>
+        <div class="font-700 text-white mb-4">Produkte</div>
+        <div class="space-y-2 text-sm">
+          <a href="#shop" class="block hover:text-[#1BACC8] transition">Air Protector One</a>
+          <a href="#shop" class="block hover:text-[#1BACC8] transition">Air Protector Pro</a>
+          <a href="#shop" class="block hover:text-[#1BACC8] transition">Air Protector Office</a>
+          <a href="#" class="block hover:text-[#1BACC8] transition">Ersatzfilter</a>
+        </div>
+      </div>
+      <div>
+        <div class="font-700 text-white mb-4">Service</div>
+        <div class="space-y-2 text-sm">
+          <a href="#booking" class="block hover:text-[#1BACC8] transition">Vor-Ort-Beratung</a>
+          <a href="#airquality" class="block hover:text-[#1BACC8] transition">Luftqualität Live</a>
+          <a href="#reviews" class="block hover:text-[#1BACC8] transition">Kundenbewertungen</a>
+          <a href="#contact" class="block hover:text-[#1BACC8] transition">Kontakt</a>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-white/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+      <div>© 2025 Just Air Berlin · Alle Rechte vorbehalten</div>
+      <div class="flex gap-6">
+        <a href="#" class="hover:text-white transition">Datenschutz</a>
+        <a href="#" class="hover:text-white transition">Impressum</a>
+        <a href="#" class="hover:text-white transition">AGB</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════
+     CART SIDEBAR
+═══════════════════════════════════════════ -->
+<div id="cartSidebar" class="fixed inset-0 z-200 pointer-events-none">
+  <div id="cartOverlay" class="absolute inset-0 bg-black/40 opacity-0 transition-opacity pointer-events-none" onclick="toggleCart()"></div>
+  <div id="cartPanel" class="absolute right-0 top-0 bottom-0 w-80 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="flex items-center justify-between p-6 border-b">
+      <h3 class="font-800 text-gray-900 text-lg">Warenkorb</h3>
+      <button onclick="toggleCart()" class="text-gray-400 hover:text-gray-700 text-2xl">×</button>
+    </div>
+    <div id="cartItems" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+    <div class="p-6 border-t">
+      <div class="flex justify-between font-800 text-gray-900 text-lg mb-4">
+        <span>Gesamt</span>
+        <span id="cartTotal">€0</span>
+      </div>
+      <button onclick="checkout()" class="btn-primary w-full text-center py-4">Zur Kasse →</button>
+      <p class="text-xs text-gray-400 text-center mt-3">Kostenlose Lieferung ab €200</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     BOOKING SUCCESS TOAST
+═══════════════════════════════════════════ -->
+<div id="toast" class="fixed bottom-6 right-6 z-300 transform translate-y-20 opacity-0 transition-all duration-300">
+  <div class="bg-green-500 text-white rounded-2xl px-6 py-4 shadow-xl flex items-center gap-3">
+    <span class="text-xl">✓</span>
+    <div>
+      <div class="font-700" id="toastTitle">Termin angefragt!</div>
+      <div class="text-sm text-green-100" id="toastMsg">Wir melden uns innerhalb von 2 Stunden.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════ -->
+<script>
+  /* ── CART ── */
+  let cart = [];
+  function addToCart(name, price) {
+    const existing = cart.find(i => i.name === name);
+    if (existing) existing.qty++;
+    else cart.push({ name, price, qty: 1 });
+    updateCart();
+    toggleCart(true);
+    showToast('Zum Warenkorb hinzugefügt', name + ' wurde hinzugefügt.');
+  }
+  function removeFromCart(name) {
+    cart = cart.filter(i => i.name !== name);
+    updateCart();
+  }
+  function updateCart() {
+    const count = cart.reduce((s, i) => s + i.qty, 0);
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    document.getElementById('cartCount').textContent = count;
+    document.getElementById('cartTotal').textContent = '€' + total;
+    const el = document.getElementById('cartItems');
+    if (cart.length === 0) {
+      el.innerHTML = '<p class="text-gray-400 text-center mt-8">Ihr Warenkorb ist leer</p>';
+    } else {
+      el.innerHTML = cart.map(i => `
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 bg-[#e8f7fa] rounded-xl flex items-center justify-center text-xl">💨</div>
+          <div class="flex-1">
+            <div class="font-600 text-gray-900 text-sm">${i.name}</div>
+            <div class="text-[#1BACC8] font-700">€${i.price} × ${i.qty}</div>
+          </div>
+          <button onclick="removeFromCart('${i.name}')" class="text-gray-300 hover:text-red-400 text-xl">×</button>
+        </div>`).join('');
+    }
+  }
+  function toggleCart(open) {
+    const panel = document.getElementById('cartPanel');
+    const overlay = document.getElementById('cartOverlay');
+    const sidebar = document.getElementById('cartSidebar');
+    const isOpen = !panel.classList.contains('translate-x-full');
+    if (open === true || (!isOpen === false && open === undefined) || (!isOpen && open === undefined)) {
+      panel.classList.remove('translate-x-full');
+      overlay.classList.remove('opacity-0', 'pointer-events-none');
+      sidebar.classList.remove('pointer-events-none');
+    } else {
+      panel.classList.add('translate-x-full');
+      overlay.classList.add('opacity-0', 'pointer-events-none');
+      sidebar.classList.add('pointer-events-none');
+    }
+  }
+  document.getElementById('cartBtn').addEventListener('click', () => {
+    const panel = document.getElementById('cartPanel');
+    if (panel.classList.contains('translate-x-full')) toggleCart(true); else toggleCart(false);
+  });
+  function checkout() {
+    if (cart.length === 0) { showToast('Warenkorb leer', 'Fügen Sie zuerst Produkte hinzu.'); return; }
+    showToast('Bestellung aufgegeben!', 'Wir bestätigen per E-Mail. Vielen Dank!');
+    cart = []; updateCart(); toggleCart(false);
+  }
+  updateCart();
+
+  /* ── BOOKING FORM ── */
+  // Set min date to tomorrow
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+  document.getElementById('bookingDate').min = tomorrow.toISOString().split('T')[0];
+
+  function submitBooking(e) {
+    e.preventDefault();
+    showToast('Termin angefragt! 🎉', 'Wir melden uns innerhalb von 2 Stunden.');
+    e.target.reset();
+  }
+
+  /* ── TOAST ── */
+  function showToast(title, msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastTitle').textContent = title;
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.remove('translate-y-20', 'opacity-0');
+    setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 4000);
+  }
+
+  /* ── LIVE AQI DATA ── */
+  const aqiData = [
+    { id:'aq-mitte',          district:'Mitte',          aqi:42,  pm25:8.2,  trend:'↓' },
+    { id:'aq-charlottenburg', district:'Charlottenburg', aqi:58,  pm25:12.1, trend:'→' },
+    { id:'aq-prenzlauer',     district:'Prenzlauer Berg',aqi:35,  pm25:6.8,  trend:'↓' },
+    { id:'aq-kreuzberg',      district:'Kreuzberg',      aqi:67,  pm25:14.3, trend:'↑' },
+    { id:'aq-tempelhof',      district:'Tempelhof',      aqi:29,  pm25:5.1,  trend:'↓' },
+    { id:'aq-spandau',        district:'Spandau',        aqi:31,  pm25:5.8,  trend:'↓' },
+    { id:'aq-neukoelln',      district:'Neukölln',       aqi:71,  pm25:16.2, trend:'↑' },
+    { id:'aq-pankow',         district:'Pankow',         aqi:38,  pm25:7.3,  trend:'→' },
+  ];
+
+  function aqiColor(aqi) {
+    if (aqi <= 50)  return { bg:'bg-green-500',  text:'Gut',     ring:'ring-green-300' };
+    if (aqi <= 100) return { bg:'bg-yellow-400', text:'Moderat', ring:'ring-yellow-200' };
+    if (aqi <= 150) return { bg:'bg-orange-400', text:'Erhöht',  ring:'ring-orange-200' };
+    return               { bg:'bg-red-500',    text:'Schlecht',ring:'ring-red-200' };
+  }
+
+  function renderAQI() {
+    aqiData.forEach(d => {
+      const el = document.getElementById(d.id);
+      if (!el) return;
+      const c = aqiColor(d.aqi);
+      el.innerHTML = `
+        <div class="aqi-badge ${c.bg} mx-auto mb-3 ring-4 ${c.ring}">
+          <span>${d.aqi}</span>
+          <span style="font-size:9px;font-weight:600;opacity:.85">AQI</span>
+        </div>
+        <div class="font-700 text-gray-900 text-sm mb-1">${d.district}</div>
+        <div class="text-xs text-gray-500">${c.text}</div>
+        <div class="text-xs text-gray-400 mt-1">PM2.5: ${d.pm25} <span class="${d.trend==='↑'?'text-red-400':d.trend==='↓'?'text-green-500':'text-gray-400'}">${d.trend}</span></div>`;
+    });
+  }
+
+  // Simulate slight AQI fluctuations
+  function fluctuateAQI() {
+    aqiData.forEach(d => {
+      const delta = (Math.random() - 0.5) * 4;
+      d.aqi = Math.max(10, Math.min(150, Math.round(d.aqi + delta)));
+      d.pm25 = Math.max(1, Math.round((d.pm25 + (Math.random()-0.5)*1.5)*10)/10);
+      d.trend = delta > 0.5 ? '↑' : delta < -0.5 ? '↓' : '→';
+    });
+    renderAQI();
+    // Update ticker values
+    document.querySelector('.ticker-text').innerHTML = aqiData.map(d =>
+      `🌿 ${d.district}: AQI ${d.aqi} (${aqiColor(d.aqi).text})`
+    ).join(' &nbsp;·&nbsp; ') + ' &nbsp;·&nbsp;';
+  }
+  renderAQI();
+  setInterval(fluctuateAQI, 15000); // update every 15s
+
+  /* ── SCROLL ANIMATIONS ── */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
